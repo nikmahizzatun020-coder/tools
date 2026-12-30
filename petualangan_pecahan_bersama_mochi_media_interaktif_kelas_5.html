@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Pecahan Bersama Mochi si Kucing! - Matematika Kelas V</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sky-light: #e0f2fe;
+      --sky-pastel: #bae6fd;
+      --blue-main: #38bdf8;
+      --blue-deep: #0284c7;
+      --yellow-warm: #fbbf24;
+      --coral-cute: #fb7185;
+      --mint-fresh: #34d399;
+      --purple-soft: #a78bfa;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #fef9c3 100%);
+      min-height: 100vh;
+      color: #1e293b;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    h1, h2, h3, h4, .font-fredoka {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Animasi Maskot Mochi */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes wavePaw {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-18deg); }
+      75% { transform: rotate(14deg); }
+    }
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-4deg); }
+      75% { transform: rotate(4deg); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+    .animate-paw {
+      transform-origin: 75% 75%;
+      animation: wavePaw 2.2s ease-in-out infinite;
+    }
+    .animate-blink {
+      transform-origin: center;
+      animation: blinkEyes 4s infinite;
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .animate-wiggle {
+      animation: wiggle 0.4s ease-in-out;
+    }
+
+    /* Tombol 3D Ramah Anak */
+    .btn-candy {
+      transition: all 0.15s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+    }
+    .btn-candy:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.15);
+    }
+    .btn-candy:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    /* Tampilan Pecahan Matematika Vertikal */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      font-weight: 700;
+      margin: 0 3px;
+    }
+    .frac-top {
+      border-bottom: 2.5px solid currentColor;
+      padding: 0 4px 2px 4px;
+    }
+    .frac-bottom {
+      padding: 2px 4px 0 4px;
+    }
+    .mixed-frac {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      vertical-align: middle;
+    }
+
+    /* Gaya Drag and Drop */
+    .draggable-item {
+      cursor: grab;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      touch-action: manipulation;
+    }
+    .draggable-item:active {
+      cursor: grabbing;
+    }
+    .draggable-item.selected-tap {
+      ring: 4px solid #f59e0b;
+      transform: scale(1.06);
+      box-shadow: 0 10px 20px rgba(245, 158, 11, 0.35);
+      border-color: #f59e0b !important;
+    }
+    .drop-zone {
+      transition: all 0.2s ease;
+    }
+    .drop-zone.drag-over {
+      background-color: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      transform: scale(1.03);
+    }
+
+    /* Pola Awan Latar Belakang */
+    .bg-clouds {
+      background-image: radial-gradient(#bae6fd 2px, transparent 2px), radial-gradient(#bae6fd 2px, #f0f9ff 2px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="bg-clouds flex flex-col min-h-screen">
+
+  <!-- Canvas Konfeti Perayaan -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast / Message Box Pengganti Alert -->
+  <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div id="toast-content" class="flex items-center gap-3 px-6 py-3.5 rounded-full shadow-xl border-4 border-white font-fredoka text-lg text-white bg-sky-500 animate-pop">
+      <span id="toast-icon">🐱</span>
+      <span id="toast-text">Pesan</span>
+    </div>
+  </div>
+
+  <!-- HEADER & NAVIGASI UTAMA -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Logo & Nama Aplikasi -->
+      <button onclick="switchTab('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-sky-400 to-blue-500 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform border-2 border-white">
+          <!-- Ikon Kucing Mini -->
+          <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+            <path d="M14 24L10 8L26 16C28 15.4 30 15 32 15C34 15 36 15.4 38 16L54 8L50 24C53 28 54 33 54 38C54 49 44 56 32 56C20 56 10 49 10 38C10 33 11 28 14 24Z" fill="#FFFBEB" stroke="#F59E0B" stroke-width="3"/>
+            <circle cx="24" cy="34" r="3" fill="#1E293B"/>
+            <circle cx="40" cy="34" r="3" fill="#1E293B"/>
+            <path d="M29 40L32 43L35 40" stroke="#FB7185" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="18" cy="40" rx="3.5" ry="2" fill="#FDA4AF"/>
+            <ellipse cx="46" cy="40" rx="3.5" ry="2" fill="#FDA4AF"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-fredoka font-bold text-base sm:text-xl text-sky-700 block leading-tight">Pecahan Mochi</span>
+          <span class="text-xs font-bold text-sky-500">Matematika Kelas V • Bab 3</span>
+        </div>
+      </button>
+
+      <!-- Menu Tab Navigasi -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 order-3 sm:order-2 w-full sm:w-auto justify-center pt-1 sm:pt-0 border-t sm:border-t-0 border-sky-100">
+        <button id="nav-home" onclick="switchTab('home')" class="nav-btn px-3 sm:px-4 py-2 rounded-2xl font-fredoka font-semibold text-sm sm:text-base transition-all bg-sky-500 text-white shadow">
+          🏠 Beranda
+        </button>
+        <button id="nav-materi" onclick="switchTab('materi')" class="nav-btn px-3 sm:px-4 py-2 rounded-2xl font-fredoka font-semibold text-sm sm:text-base transition-all bg-sky-100 text-sky-700 hover:bg-sky-200">
+          📚 Materi
+        </button>
+        <button id="nav-games" onclick="switchTab('games')" class="nav-btn px-3 sm:px-4 py-2 rounded-2xl font-fredoka font-semibold text-sm sm:text-base transition-all bg-sky-100 text-sky-700 hover:bg-sky-200">
+          🎮 Dunia Gim
+        </button>
+        <button id="nav-kuis" onclick="switchTab('kuis')" class="nav-btn px-3 sm:px-4 py-2 rounded-2xl font-fredoka font-semibold text-sm sm:text-base transition-all bg-sky-100 text-sky-700 hover:bg-sky-200">
+          🏆 Kuis
+        </button>
+      </nav>
+
+      <!-- Penghitung Bintang & Tombol Suara -->
+      <div class="flex items-center gap-2 order-2 sm:order-3">
+        <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-full shadow-inner" title="Total Bintang yang Kamu Kumpulkan">
+          <span class="text-lg">⭐</span>
+          <span id="star-counter" class="font-fredoka font-bold text-amber-700 text-base sm:text-lg">0</span>
+        </div>
+        <button id="sound-toggle" onclick="toggleSound()" class="w-10 h-10 rounded-full bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 flex items-center justify-center text-lg transition" title="Suara Efek">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-3 sm:px-6 py-6">
+
+    <!-- ==================== 1. HALAMAN BERANDA (HOME) ==================== -->
+    <section id="tab-home" class="tab-content animate-pop">
+      <div class="bg-white/95 rounded-[2rem] border-4 border-sky-200 shadow-xl p-6 sm:p-10 relative overflow-hidden">
+        <!-- Dekorasi Gelembung Latar -->
+        <div class="absolute -top-10 -right-10 w-44 h-44 bg-amber-200/40 rounded-full blur-xl pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-12 w-52 h-52 bg-sky-200/50 rounded-full blur-xl pointer-events-none"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+          <!-- Kolom Kiri: Judul & Tombol Mulai -->
+          <div class="lg:col-span-7 text-center lg:text-left space-y-4">
+            <div class="inline-flex items-center gap-2 bg-sky-100 text-sky-700 px-4 py-1.5 rounded-full font-bold text-sm border border-sky-200">
+              <span>🐾 Fase C • Kelas V SD/MI • Elemen Bilangan</span>
+            </div>
+            <h1 class="font-fredoka text-3xl sm:text-5xl font-bold text-slate-800 leading-tight">
+              Petualangan Pecahan Bersama <span class="text-sky-500">Mochi</span> <span class="text-amber-500">si Kucing!</span>
+            </h1>
+            <p class="text-slate-600 text-base sm:text-lg font-medium leading-relaxed">
+              Halo teman-teman kelas 5! Ayo belajar <strong class="text-sky-600">Penjumlahan dan Pengurangan Pecahan Biasa & Campuran</strong> dengan simulasi pizza, balok pecahan warna-warni, 4 gim seret & jatuhkan yang seru, serta kuis berhadiah bintang!
+            </p>
+
+            <!-- Kartu Tujuan Pembelajaran (Sesuai RPP) -->
+            <div class="bg-sky-50/90 border-2 border-sky-200 rounded-2xl p-4 text-left space-y-1.5">
+              <p class="font-fredoka font-bold text-sky-800 text-sm sm:text-base flex items-center gap-1.5">
+                <span>🎯</span> Misi Belajar Hari Ini:
+              </p>
+              <ul class="text-xs sm:text-sm text-slate-700 space-y-1 font-semibold pl-5 list-disc">
+                <li>Menjumlahkan pecahan biasa dan campuran berpenyebut berbeda.</li>
+                <li>Mengurangkan pecahan biasa dan campuran dengan menyamakan penyebut.</li>
+                <li>Memecahkan masalah sehari-hari tentang pecahan lewat gim dan kuis!</li>
+              </ul>
+            </div>
+
+            <!-- Tombol Aksi Utama -->
+            <div class="pt-2 flex flex-wrap justify-center lg:justify-start gap-3">
+              <button onclick="switchTab('materi')" class="btn-candy bg-gradient-to-r from-sky-400 to-blue-500 text-white font-fredoka font-bold text-lg px-7 py-3.5 rounded-2xl border-2 border-white flex items-center gap-2">
+                <span>🚀</span> Mulai Belajar Materi
+              </button>
+              <button onclick="switchTab('games')" class="btn-candy bg-gradient-to-r from-amber-400 to-orange-400 text-white font-fredoka font-bold text-lg px-7 py-3.5 rounded-2xl border-2 border-white flex items-center gap-2">
+                <span>🎮</span> Main Dunia Gim
+              </button>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Maskot Kucing Mochi Besar + Balon Kata -->
+          <div class="lg:col-span-5 flex flex-col items-center justify-center">
+            <!-- Balon Kata Motivasi -->
+            <div id="mochi-speech-bubble" class="bg-amber-50 border-3 border-amber-300 rounded-3xl px-5 py-3.5 shadow-md mb-3 relative max-w-xs text-center animate-float">
+              <p id="mochi-quote" class="font-fredoka text-amber-900 font-semibold text-sm sm:text-base">
+                "Meow! Menyama-kan penyebut itu gampang banget lho kalau pakai balok pecahan!"
+              </p>
+              <div class="w-4 h-4 bg-amber-50 border-r-3 border-b-3 border-amber-300 rotate-45 absolute -bottom-2 left-1/2 -translate-x-1/2"></div>
+            </div>
+
+            <!-- SVG Maskot Kucing Mochi Interaktif -->
+            <div onclick="petMochi()" class="cursor-pointer group relative" title="Klik Mochi untuk menyapanya!">
+              <svg class="w-56 h-56 sm:w-64 sm:h-64 drop-shadow-xl transition-transform group-hover:scale-105" viewBox="0 0 240 240" fill="none">
+                <!-- Ekor Melambai -->
+                <path d="M175 180C205 175 215 145 200 130C190 120 180 135 185 148" stroke="#F59E0B" stroke-width="14" stroke-linecap="round"/>
+                <!-- Badan Kucing -->
+                <ellipse cx="120" cy="175" rx="54" ry="48" fill="#FFFBEB" stroke="#F59E0B" stroke-width="4"/>
+                <!-- Syal Biru Lucu -->
+                <path d="M78 142C95 154 145 154 162 142L166 156C145 168 95 168 74 156L78 142Z" fill="#38BDF8" stroke="#0284C7" stroke-width="3"/>
+                <rect x="132" y="152" width="16" height="28" rx="6" fill="#38BDF8" stroke="#0284C7" stroke-width="3"/>
+                <!-- Telinga Kiri & Kanan -->
+                <path d="M68 85L56 32L102 58Z" fill="#FFFBEB" stroke="#F59E0B" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M72 78L64 44L94 60Z" fill="#FDA4AF"/>
+                <path d="M172 85L184 32L138 58Z" fill="#FFFBEB" stroke="#F59E0B" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M168 78L176 44L146 60Z" fill="#FDA4AF"/>
+                <!-- Belang Oranye di Dahi -->
+                <path d="M110 52L120 72L130 52" fill="#FBBF24"/>
+                <!-- Kepala -->
+                <ellipse cx="120" cy="102" rx="62" ry="52" fill="#FFFBEB" stroke="#F59E0B" stroke-width="4"/>
+                <!-- Kacamata Pintar -->
+                <circle cx="96" cy="100" r="18" fill="#E0F2FE" fill-opacity="0.45" stroke="#0284C7" stroke-width="3.5"/>
+                <circle cx="144" cy="100" r="18" fill="#E0F2FE" fill-opacity="0.45" stroke="#0284C7" stroke-width="3.5"/>
+                <line x1="114" y1="100" x2="126" y2="100" stroke="#0284C7" stroke-width="3.5"/>
+                <!-- Mata Berkedip -->
+                <g class="animate-blink">
+                  <circle cx="96" cy="100" r="7" fill="#1E293B"/>
+                  <circle cx="98" cy="97" r="2.5" fill="#FFFFFF"/>
+                  <circle cx="144" cy="100" r="7" fill="#1E293B"/>
+                  <circle cx="146" cy="97" r="2.5" fill="#FFFFFF"/>
+                </g>
+                <!-- Pipi Merona -->
+                <ellipse cx="78" cy="116" rx="8" ry="4.5" fill="#FDA4AF" opacity="0.8"/>
+                <ellipse cx="162" cy="116" rx="8" ry="4.5" fill="#FDA4AF" opacity="0.8"/>
+                <!-- Hidung & Mulut Senyum -->
+                <path d="M115 112L120 117L125 112Z" fill="#FB7185"/>
+                <path d="M108 122C112 128 118 126 120 121C122 126 128 128 132 122" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                <!-- Kumis -->
+                <line x1="48" y1="105" x2="72" y2="109" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="48" y1="118" x2="72" y2="117" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="192" y1="105" x2="168" y2="109" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="192" y1="118" x2="168" y2="117" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Tangan Kiri (Diam) -->
+                <ellipse cx="82" cy="182" rx="14" ry="18" fill="#FFFBEB" stroke="#F59E0B" stroke-width="3.5"/>
+                <!-- Tangan Kanan (Melambai) -->
+                <g class="animate-paw">
+                  <ellipse cx="166" cy="162" rx="14" ry="19" transform="rotate(25 166 162)" fill="#FFFBEB" stroke="#F59E0B" stroke-width="3.5"/>
+                  <circle cx="166" cy="158" r="5" fill="#FDA4AF"/>
+                </g>
+              </svg>
+              <span class="block text-center text-xs font-bold text-sky-600 mt-1">👆 Klik Mochi untuk ganti semangat!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Kartu Pintasan Fitur Utama -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8 pt-6 border-t-2 border-sky-100">
+          <div onclick="switchTab('materi')" class="cursor-pointer bg-gradient-to-br from-sky-50 to-blue-100 hover:from-sky-100 hover:to-blue-200 border-3 border-sky-300 rounded-3xl p-5 transition transform hover:-translate-y-1 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl mb-3 shadow">🍕</div>
+            <h3 class="font-fredoka text-xl font-bold text-sky-900">1. Materi Visual</h3>
+            <p class="text-sm text-sky-800 mt-1 font-medium">Eksplorasi Pizza Apersepsi & Simulator Balok Pecahan otomatis dengan langkah mudah.</p>
+          </div>
+
+          <div onclick="switchTab('games')" class="cursor-pointer bg-gradient-to-br from-amber-50 to-orange-100 hover:from-amber-100 hover:to-orange-200 border-3 border-amber-300 rounded-3xl p-5 transition transform hover:-translate-y-1 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl mb-3 shadow">🧩</div>
+            <h3 class="font-fredoka text-xl font-bold text-amber-900">2. 4 Gim Seru (Drag & Drop)</h3>
+            <p class="text-sm text-amber-800 mt-1 font-medium">Mainkan Koki Pizza, Jodohkan Kartu, Susun Langkah, dan Timbangan Ikan Mochi!</p>
+          </div>
+
+          <div onclick="switchTab('kuis')" class="cursor-pointer bg-gradient-to-br from-rose-50 to-pink-100 hover:from-rose-100 hover:to-pink-200 border-3 border-rose-300 rounded-3xl p-5 transition transform hover:-translate-y-1 shadow-sm">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-2xl mb-3 shadow">🏅</div>
+            <h3 class="font-fredoka text-xl font-bold text-rose-900">3. Kuis & Sertifikat</h3>
+            <p class="text-sm text-rose-800 mt-1 font-medium">Uji kemampuanmu dengan 10 soal pilihan ganda & isian cerita, lengkap dengan pembahasan!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. TAB MATERI VISUAL INTERAKTIF ==================== -->
+    <section id="tab-materi" class="tab-content hidden space-y-6 animate-pop">
+      <!-- Bagian A: Apersepsi Pizza Sesuai RPP -->
+      <div class="bg-white rounded-[2rem] border-4 border-amber-200 shadow-lg p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="bg-amber-100 text-amber-800 font-bold text-xs px-3 py-1 rounded-full">🌟 Apersepsi Cerita Pizza</span>
+            <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Masalah Pizza Ibu dan Adik</h2>
+          </div>
+          <button onclick="resetPizzaApersepsi()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm text-slate-700">🔄 Ulangi Simulasi</button>
+        </div>
+
+        <p class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-slate-700 font-semibold text-base sm:text-lg mb-6">
+          "Ibu memakan <span class="text-rose-600 font-extrabold">1/2</span> bagian pizza dan Adik memakan <span class="text-sky-600 font-extrabold">1/4</span> bagian pizza. Berapa total bagian pizza yang sudah dimakan seluruhnya?"
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center text-center">
+          <!-- Pizza Ibu -->
+          <div class="bg-rose-50/70 border-2 border-rose-200 rounded-3xl p-4">
+            <p class="font-fredoka font-bold text-rose-700 text-lg mb-2">Bagian Ibu = <span class="frac"><span class="frac-top">1</span><span class="frac-bottom">2</span></span></p>
+            <svg id="svg-pizza-ibu" class="w-36 h-36 mx-auto" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="#FEF3C7" stroke="#D97706" stroke-width="4"/>
+              <!-- Setengah Pizza Kiri -->
+              <path d="M60 60 L60 8 A52 52 0 0 0 60 112 Z" fill="#FB7185" stroke="#BE123C" stroke-width="2.5"/>
+              <!-- Garis bantu potongan ke-4 (hidden awalnya) -->
+              <line id="pizza-ibu-cut" x1="8" y1="60" x2="112" y2="60" stroke="#BE123C" stroke-width="2.5" stroke-dasharray="5,4" class="opacity-0 transition-opacity duration-500"/>
+              <circle cx="40" cy="42" r="4" fill="#FDE047"/>
+              <circle cx="38" cy="76" r="4" fill="#FDE047"/>
+            </svg>
+            <p id="label-pizza-ibu" class="text-sm font-bold text-rose-700 mt-2">1 potongan besar (1/2)</p>
+          </div>
+
+          <!-- Pizza Adik -->
+          <div class="bg-sky-50/70 border-2 border-sky-200 rounded-3xl p-4">
+            <p class="font-fredoka font-bold text-sky-700 text-lg mb-2">Bagian Adik = <span class="frac"><span class="frac-top">1</span><span class="frac-bottom">4</span></span></p>
+            <svg class="w-36 h-36 mx-auto" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="#FEF3C7" stroke="#D97706" stroke-width="4"/>
+              <!-- Seperempat Kanan Atas -->
+              <path d="M60 60 L60 8 A52 52 0 0 1 112 60 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2.5"/>
+              <line x1="60" y1="8" x2="60" y2="112" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4,4"/>
+              <line x1="8" y1="60" x2="112" y2="60" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4,4"/>
+              <circle cx="82" cy="40" r="4" fill="#FDE047"/>
+            </svg>
+            <p class="text-sm font-bold text-sky-700 mt-2">1 potongan sedang (1/4)</p>
+          </div>
+
+          <!-- Gabungan Pizza -->
+          <div class="bg-emerald-50/80 border-2 border-emerald-300 rounded-3xl p-4">
+            <p class="font-fredoka font-bold text-emerald-800 text-lg mb-2">Total Gabungan</p>
+            <svg class="w-36 h-36 mx-auto" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="#FEF3C7" stroke="#D97706" stroke-width="4"/>
+              <!-- 2/4 dari Ibu -->
+              <path id="pizza-comb-ibu" d="M60 60 L60 8 A52 52 0 0 0 60 112 Z" fill="#FB7185" stroke="#BE123C" stroke-width="2" class="opacity-0 transition-opacity duration-500"/>
+              <!-- 1/4 dari Adik -->
+              <path id="pizza-comb-adik" d="M60 60 L60 8 A52 52 0 0 1 112 60 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2" class="opacity-0 transition-opacity duration-500"/>
+              <line x1="60" y1="8" x2="60" y2="112" stroke="#78350F" stroke-width="2"/>
+              <line x1="8" y1="60" x2="112" y2="60" stroke="#78350F" stroke-width="2"/>
+            </svg>
+            <p id="label-pizza-total" class="text-sm font-bold text-emerald-800 mt-2">Klik tombol di bawah!</p>
+          </div>
+        </div>
+
+        <!-- Kontrol Langkah Apersepsi -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button id="btn-pizza-step1" onclick="runPizzaStep(1)" class="btn-candy bg-rose-500 text-white font-fredoka font-bold px-5 py-2.5 rounded-2xl border-2 border-white">
+            1️⃣ Potong 1/2 Menjadi 2/4 (Samakan Ukuran)
+          </button>
+          <button id="btn-pizza-step2" onclick="runPizzaStep(2)" class="btn-candy bg-emerald-500 text-white font-fredoka font-bold px-5 py-2.5 rounded-2xl border-2 border-white">
+            2️⃣ Gabungkan Semua Potongan!
+          </button>
+        </div>
+        <div id="pizza-explanation" class="hidden mt-4 bg-emerald-100 border-2 border-emerald-300 rounded-2xl p-4 text-center font-bold text-emerald-900 animate-pop"></div>
+      </div>
+
+      <!-- Bagian B: Lab Simulator Balok Pecahan (Fraction Bars) -->
+      <div class="bg-white rounded-[2rem] border-4 border-sky-300 shadow-lg p-6 sm:p-8">
+        <div class="mb-5">
+          <span class="bg-sky-100 text-sky-700 font-bold text-xs px-3 py-1 rounded-full">🧪 Laboratorium Visual</span>
+          <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Simulator Balok Pecahan Interaktif</h2>
+          <p class="text-slate-600 text-sm sm:text-base font-medium">Atur angka pecahan di bawah ini untuk melihat bagaimana <strong>penyebut disamakan menggunakan KPK</strong> secara otomatis!</p>
+        </div>
+
+        <!-- Preset Cepat -->
+        <div class="flex flex-wrap items-center gap-2 mb-5">
+          <span class="text-xs font-extrabold text-slate-500 uppercase">Contoh Cepat:</span>
+          <button onclick="setLabPreset(1, 2, '+', 1, 3)" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-sm">1/2 + 1/3</button>
+          <button onclick="setLabPreset(2, 3, '+', 1, 4)" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-sm">2/3 + 1/4</button>
+          <button onclick="setLabPreset(3, 4, '-', 1, 2)" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-sm">3/4 - 1/2</button>
+          <button onclick="setLabPreset(4, 5, '-', 1, 2)" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-sm">4/5 - 1/2</button>
+        </div>
+
+        <!-- Panel Kontrol Pecahan 1, Operator, Pecahan 2 -->
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-5 flex flex-wrap items-center justify-center gap-4 sm:gap-8">
+          <!-- Pecahan 1 -->
+          <div class="flex flex-col items-center bg-white p-3.5 rounded-2xl border-2 border-rose-300 shadow-sm">
+            <span class="text-xs font-extrabold text-rose-500 mb-1">Pecahan 1</span>
+            <select id="lab-num1" onchange="updateFractionLab()" class="w-16 text-center font-fredoka font-bold text-xl text-rose-600 bg-rose-50 rounded-xl py-1 border border-rose-200">
+              <option value="1" selected>1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+            <div class="w-14 h-1 bg-slate-800 my-1.5 rounded-full"></div>
+            <select id="lab-den1" onchange="updateFractionLab()" class="w-16 text-center font-fredoka font-bold text-xl text-rose-600 bg-rose-50 rounded-xl py-1 border border-rose-200">
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
+
+          <!-- Operator (+ / -) -->
+          <div class="flex flex-col gap-2">
+            <button id="op-plus" onclick="setLabOp('+')" class="w-14 h-14 rounded-2xl font-fredoka font-bold text-3xl bg-amber-400 text-white shadow-md border-2 border-white">+</button>
+            <button id="op-minus" onclick="setLabOp('-')" class="w-14 h-14 rounded-2xl font-fredoka font-bold text-3xl bg-slate-200 text-slate-600 border-2 border-white">−</button>
+          </div>
+
+          <!-- Pecahan 2 -->
+          <div class="flex flex-col items-center bg-white p-3.5 rounded-2xl border-2 border-sky-300 shadow-sm">
+            <span class="text-xs font-extrabold text-sky-500 mb-1">Pecahan 2</span>
+            <select id="lab-num2" onchange="updateFractionLab()" class="w-16 text-center font-fredoka font-bold text-xl text-sky-600 bg-sky-50 rounded-xl py-1 border border-sky-200">
+              <option value="1" selected>1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+            <div class="w-14 h-1 bg-slate-800 my-1.5 rounded-full"></div>
+            <select id="lab-den2" onchange="updateFractionLab()" class="w-16 text-center font-fredoka font-bold text-xl text-sky-600 bg-sky-50 rounded-xl py-1 border border-sky-200">
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Area Visualisasi Balok Pecahan -->
+        <div id="lab-visual-output" class="mt-6 space-y-5"></div>
+      </div>
+
+      <!-- Bagian C: Kartu Ringkasan Konsep Cepat -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-3xl border-3 border-purple-200 p-6">
+          <h3 class="font-fredoka text-xl font-bold text-purple-900 flex items-center gap-2 mb-3">
+            <span>📘</span> Rumus Cepat Pecahan Biasa
+          </h3>
+          <ol class="space-y-2 text-sm sm:text-base text-slate-700 font-semibold list-decimal pl-5">
+            <li><strong>Cari KPK</strong> dari kedua penyebutnya agar ukuran potongannya sama.</li>
+            <li><strong>Ubah pembilang</strong> dengan mengalikan angka yang sama seperti penyebutnya.</li>
+            <li><strong>Jumlahkan atau kurangkan pembilangnya</strong> saja (penyebut tetap).</li>
+            <li><strong>Sederhanakan</strong> pecahan jika masih bisa dibagi angka yang sama!</li>
+          </ol>
+        </div>
+
+        <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl border-3 border-emerald-200 p-6">
+          <h3 class="font-fredoka text-xl font-bold text-emerald-900 flex items-center gap-2 mb-3">
+            <span>📗</span> Trik Pecahan Campuran
+          </h3>
+          <ol class="space-y-2 text-sm sm:text-base text-slate-700 font-semibold list-decimal pl-5">
+            <li><strong>Pisahkan bilangan bulat</strong> dengan bagian pecahannya (Contoh: <span class="font-bold text-emerald-700">2 1/3</span> = 2 + 1/3).</li>
+            <li><strong>Hitung bilangan bulatnya</strong> terlebih dahulu (2 + 1 = 3).</li>
+            <li><strong>Samakan penyebut</strong> bagian pecahannya lalu jumlahkan/kurangkan.</li>
+            <li>Gabungkan kembali bilangan bulat dan pecahannya!</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. TAB DUNIA GIM EDUKASI (4 VARIASI DRAG & DROP) ==================== -->
+    <section id="tab-games" class="tab-content hidden space-y-6 animate-pop">
+      <!-- Header Dunia Gim -->
+      <div class="bg-white rounded-[2rem] border-4 border-amber-300 shadow-lg p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="bg-amber-100 text-amber-800 font-bold text-xs px-3 py-1 rounded-full">🎮 Arena Bermain Sambil Belajar</span>
+            <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Dunia Gim Pecahan Mochi</h2>
+            <p class="text-slate-600 text-sm font-medium">Pilih salah satu dari <strong>4 gim seru</strong> di bawah! Kamu bisa <strong>seret & jatuhkan (Drag & Drop)</strong> atau <strong>klik kartu lalu klik kotak tujuannya</strong>.</p>
+          </div>
+          <!-- Menu Pemilih 4 Gim -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="selectGame(1)" id="game-tab-1" class="game-selector-btn btn-candy px-3 py-2.5 rounded-2xl font-fredoka font-bold text-xs sm:text-sm bg-amber-400 text-white border-2 border-white">
+              🃏 1. Jodoh Kartu
+            </button>
+            <button onclick="selectGame(2)" id="game-tab-2" class="game-selector-btn btn-candy px-3 py-2.5 rounded-2xl font-fredoka font-bold text-xs sm:text-sm bg-sky-100 text-sky-800 border-2 border-sky-200">
+              🍕 2. Koki Pizza
+            </button>
+            <button onclick="selectGame(3)" id="game-tab-3" class="game-selector-btn btn-candy px-3 py-2.5 rounded-2xl font-fredoka font-bold text-xs sm:text-sm bg-sky-100 text-sky-800 border-2 border-sky-200">
+              🪜 3. Susun Langkah
+            </button>
+            <button onclick="selectGame(4)" id="game-tab-4" class="game-selector-btn btn-candy px-3 py-2.5 rounded-2xl font-fredoka font-bold text-xs sm:text-sm bg-sky-100 text-sky-800 border-2 border-sky-200">
+              🐟 4. Mangkuk Ikan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kontainer Arena Permainan Aktif -->
+      <div id="game-arena" class="bg-white rounded-[2rem] border-4 border-sky-200 shadow-xl p-5 sm:p-8 min-h-[420px]">
+        <!-- Diisi oleh JavaScript sesuai gim yang dipilih -->
+      </div>
+    </section>
+
+    <!-- ==================== 4. TAB KUIS INTERAKTIF & SERTIFIKAT ==================== -->
+    <section id="tab-kuis" class="tab-content hidden animate-pop">
+      <div id="quiz-container" class="bg-white rounded-[2rem] border-4 border-rose-200 shadow-xl p-6 sm:p-8 max-w-4xl mx-auto">
+        <!-- Diisi oleh JavaScript -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="text-center py-5 text-xs sm:text-sm font-bold text-sky-700/80">
+    Dibuat dengan 💖 untuk Pembelajaran Matematika Kelas V (Fase C) • Petualangan Pecahan Mochi
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIKA & INTERAKTIVITAS ==================== -->
+  <script>
+    // ==========================================
+    // 1. STATE GLOBAL & AUDIO SYNTHESIZER (WEB AUDIO API)
+    // ==========================================
+    let totalStars = 0;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          // Suara 'Cling' ceria dua nada
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(783.99, now + 0.1); // G5
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'wrong') {
+          // Suara 'Boing' lembut
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === 'pop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(600, now + 0.08);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'win') {
+          // Fanfare kemenangan 4 nada
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.11);
+            g.gain.setValueAtTime(0.22, now + idx * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.11 + 0.35);
+            o.start(now + idx * 0.11);
+            o.stop(now + idx * 0.11 + 0.35);
+          });
+        }
+      } catch (e) {
+        // Abaikan jika browser memblokir audio sebelum interaksi
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playSound('pop');
+    }
+
+    function addStars(amount, reason = '') {
+      totalStars += amount;
+      const counter = document.getElementById('star-counter');
+      counter.textContent = totalStars;
+      counter.parentElement.classList.add('animate-wiggle');
+      setTimeout(() => counter.parentElement.classList.remove('animate-wiggle'), 500);
+      if (reason) {
+        showToast(`+${amount} Bintang! ${reason}`, '⭐', 'bg-amber-500');
+      }
+    }
+
+    // Toast Notification (Pengganti alert)
+    let toastTimer = null;
+    function showToast(msg, icon = '🐱', colorClass = 'bg-sky-500') {
+      const box = document.getElementById('toast-box');
+      const content = document.getElementById('toast-content');
+      document.getElementById('toast-text').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      content.className = `flex items-center gap-3 px-6 py-3.5 rounded-full shadow-xl border-4 border-white font-fredoka text-base sm:text-lg text-white animate-pop ${colorClass}`;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2600);
+    }
+
+    // Efek Konfeti Perayaan
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#38BDF8', '#FBBF24', '#FB7185', '#34D399', '#A78BFA'];
+      const particles = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 150,
+        r: 5 + Math.random() * 6,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2 + Math.random() * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * 360
+      }));
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 5;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 110) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // Helper Format Pecahan HTML Cantik
+    function fmtFrac(num, den, whole = 0) {
+      let html = '';
+      if (whole > 0) {
+        html += `<span class="mixed-frac"><span class="font-extrabold text-xl">${whole}</span>`;
+      }
+      if (num > 0) {
+        html += `<span class="frac"><span class="frac-top">${num}</span><span class="frac-bottom">${den}</span></span>`;
+      } else if (whole === 0) {
+        html += `<span class="font-extrabold">0</span>`;
+      }
+      if (whole > 0) html += `</span>`;
+      return html;
+    }
+
+    // ==========================================
+    // 2. NAVIGASI TAB & MASKOT MOCHI
+    // ==========================================
+    const mochiQuotes = [
+      "Meow! Menyama-kan penyebut itu gampang banget lho kalau pakai balok pecahan!",
+      "Ingat ya: Penyebut berbeda tidak boleh langsung dijumlahkan, cari KPK-nya dulu!",
+      "Kamu hebat! Setiap bintang yang kamu kumpulkan bikin Mochi makin bangga!",
+      "Kalau ada pecahan campuran, pisahkan dulu bilangan bulat dan pecahannya ya!",
+      "Ayo coba semua 4 gim di Dunia Gim, semuanya seru banget lho!"
+    ];
+    let quoteIdx = 0;
+
+    function petMochi() {
+      playSound('pop');
+      quoteIdx = (quoteIdx + 1) % mochiQuotes.length;
+      const qEl = document.getElementById('mochi-quote');
+      qEl.textContent = `"${mochiQuotes[quoteIdx]}"`;
+      const bubble = document.getElementById('mochi-speech-bubble');
+      bubble.classList.remove('animate-pop');
+      void bubble.offsetWidth;
+      bubble.classList.add('animate-pop');
+    }
+
+    function switchTab(tabName) {
+      playSound('pop');
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = 'nav-btn px-3 sm:px-4 py-2 rounded-2xl font-fredoka font-semibold text-sm sm:text-base transition-all bg-sky-100 text-sky-700 hover:bg-sky-200';
+      });
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      activeBtn.className = 'nav-btn px-3 sm:px-4 py-2 rounded-2xl font-fredoka font-semibold text-sm sm:text-base transition-all bg-sky-500 text-white shadow';
+
+      if (tabName === 'materi') updateFractionLab();
+      if (tabName === 'games') selectGame(currentGame);
+      if (tabName === 'kuis' && !quizStarted) renderQuizStart();
+    }
+
+    // ==========================================
+    // 3. TAB MATERI: APERSEPSI PIZZA & LAB BALOK PECAHAN
+    // ==========================================
+    function runPizzaStep(step) {
+      playSound('pop');
+      const exp = document.getElementById('pizza-explanation');
+      exp.classList.remove('hidden');
+      if (step === 1) {
+        document.getElementById('pizza-ibu-cut').classList.remove('opacity-0');
+        document.getElementById('label-pizza-ibu').textContent = '2 potongan sedang (2/4)';
+        exp.innerHTML = '✂️ Potongan pizza Ibu (1/2) dibelah menjadi 2 bagian yang sama besar dengan potongan Adik, sehingga nilainya menjadi <strong>2/4</strong>!';
+      } else if (step === 2) {
+        document.getElementById('pizza-ibu-cut').classList.remove('opacity-0');
+        document.getElementById('pizza-comb-ibu').classList.remove('opacity-0');
+        document.getElementById('pizza-comb-adik').classList.remove('opacity-0');
+        document.getElementById('label-pizza-total').textContent = '3 dari 4 bagian = 3/4 Pizza!';
+        playSound('correct');
+        exp.innerHTML = '🎉 Hebat! <strong>2/4</strong> (Ibu) + <strong>1/4</strong> (Adik) = <strong>3/4 bagian pizza</strong> yang telah dimakan!';
+      }
+    }
+
+    function resetPizzaApersepsi() {
+      playSound('pop');
+      document.getElementById('pizza-ibu-cut').classList.add('opacity-0');
+      document.getElementById('pizza-comb-ibu').classList.add('opacity-0');
+      document.getElementById('pizza-comb-adik').classList.add('opacity-0');
+      document.getElementById('label-pizza-ibu').textContent = '1 potongan besar (1/2)';
+      document.getElementById('label-pizza-total').textContent = 'Klik tombol di bawah!';
+      document.getElementById('pizza-explanation').classList.add('hidden');
+    }
+
+    let labOperator = '+';
+    function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+    function lcm(a, b) { return (a * b) / gcd(a, b); }
+
+    function setLabOp(op) {
+      playSound('pop');
+      labOperator = op;
+      document.getElementById('op-plus').className = op === '+'
+        ? 'w-14 h-14 rounded-2xl font-fredoka font-bold text-3xl bg-amber-400 text-white shadow-md border-2 border-white'
+        : 'w-14 h-14 rounded-2xl font-fredoka font-bold text-3xl bg-slate-200 text-slate-600 border-2 border-white';
+      document.getElementById('op-minus').className = op === '-'
+        ? 'w-14 h-14 rounded-2xl font-fredoka font-bold text-3xl bg-amber-400 text-white shadow-md border-2 border-white'
+        : 'w-14 h-14 rounded-2xl font-fredoka font-bold text-3xl bg-slate-200 text-slate-600 border-2 border-white';
+      updateFractionLab();
+    }
+
+    function setLabPreset(n1, d1, op, n2, d2) {
+      document.getElementById('lab-num1').value = n1;
+      document.getElementById('lab-den1').value = d1;
+      document.getElementById('lab-num2').value = n2;
+      document.getElementById('lab-den2').value = d2;
+      setLabOp(op);
+    }
+
+    function renderBarBlocks(totalParts, filledParts, colorBg, labelText) {
+      let blocks = '';
+      const displayTotal = Math.max(totalParts, filledParts);
+      for (let i = 0; i < displayTotal; i++) {
+        const isFilled = i < filledParts;
+        const borderRight = i === totalParts - 1 && filledParts > totalParts ? 'border-r-4 border-r-slate-800' : '';
+        blocks += `<div class="h-10 flex-1 border border-slate-400/50 ${borderRight} ${isFilled ? colorBg : 'bg-slate-100'} transition-all duration-300 flex items-center justify-center text-xs font-bold ${isFilled ? 'text-white' : 'text-slate-400'}">1/${totalParts}</div>`;
+      }
+      return `
+        <div>
+          <div class="text-xs sm:text-sm font-bold text-slate-700 mb-1">${labelText}</div>
+          <div class="flex rounded-xl overflow-hidden border-2 border-slate-300 shadow-inner">${blocks}</div>
+        </div>
+      `;
+    }
+
+    function updateFractionLab() {
+      const n1 = parseInt(document.getElementById('lab-num1').value);
+      const d1 = parseInt(document.getElementById('lab-den1').value);
+      const n2 = parseInt(document.getElementById('lab-num2').value);
+      const d2 = parseInt(document.getElementById('lab-den2').value);
+
+      const commonDen = lcm(d1, d2);
+      const eqN1 = n1 * (commonDen / d1);
+      const eqN2 = n2 * (commonDen / d2);
+      const out = document.getElementById('lab-visual-output');
+
+      if (labOperator === '-' && eqN1 < eqN2) {
+        out.innerHTML = `
+          <div class="bg-amber-100 border-2 border-amber-300 rounded-2xl p-4 text-amber-900 font-bold text-center">
+            🐱 Meow! Untuk pengurangan, pecahan pertama (${n1}/${d1} = ${eqN1}/${commonDen}) harus lebih besar atau sama dengan pecahan kedua (${n2}/${d2} = ${eqN2}/${commonDen}). Coba perbesar pembilang pertama ya!
+          </div>
+        `;
+        return;
+      }
+
+      const resNum = labOperator === '+' ? eqN1 + eqN2 : eqN1 - eqN2;
+      const g = gcd(resNum, commonDen);
+      const simpNum = resNum / g;
+      const simpDen = commonDen / g;
+      const wholePart = Math.floor(simpNum / simpDen);
+      const remNum = simpNum % simpDen;
+
+      let simplifiedText = '';
+      if (resNum === 0) {
+        simplifiedText = `<span class="text-2xl font-fredoka font-bold text-emerald-700">0</span>`;
+      } else if (wholePart > 0) {
+        simplifiedText = `${fmtFrac(simpNum, simpDen)} = <span class="text-emerald-700 font-extrabold">Pecahan Campuran:</span> ${fmtFrac(remNum, simpDen, wholePart)}`;
+      } else if (g > 1) {
+        simplifiedText = `${fmtFrac(resNum, commonDen)} <span class="text-sm text-slate-600">(disederhanakan dibagi ${g})</span> = ${fmtFrac(simpNum, simpDen)}`;
+      } else {
+        simplifiedText = `${fmtFrac(resNum, commonDen)}`;
+      }
+
+      out.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-200 space-y-3">
+            <h4 class="font-fredoka font-bold text-slate-700">Langkah 1: Bentuk Awal (Penyebut Berbeda)</h4>
+            ${renderBarBlocks(d1, n1, 'bg-rose-400', `Pecahan 1 = ${n1}/${d1}`)}
+            ${renderBarBlocks(d2, n2, 'bg-sky-400', `Pecahan 2 = ${n2}/${d2}`)}
+          </div>
+          <div class="bg-amber-50/60 p-4 rounded-2xl border-2 border-amber-200 space-y-3">
+            <h4 class="font-fredoka font-bold text-amber-900">Langkah 2: Samakan Penyebut ke KPK = ${commonDen}</h4>
+            ${renderBarBlocks(commonDen, eqN1, 'bg-rose-500', `${n1}/${d1} senilai dengan ${eqN1}/${commonDen}`)}
+            ${renderBarBlocks(commonDen, eqN2, 'bg-sky-500', `${n2}/${d2} senilai dengan ${eqN2}/${commonDen}`)}
+          </div>
+        </div>
+        <div class="bg-emerald-50 border-3 border-emerald-300 rounded-2xl p-5 text-center space-y-2">
+          <p class="text-sm font-bold text-emerald-800">Langkah 3: ${labOperator === '+' ? 'Jumlahkan' : 'Kurangkan'} Pembilangnya!</p>
+          <div class="text-xl sm:text-2xl font-fredoka font-bold text-slate-800 flex flex-wrap items-center justify-center gap-2">
+            ${fmtFrac(n1, d1)} <span>${labOperator}</span> ${fmtFrac(n2, d2)}
+            <span>=</span>
+            ${fmtFrac(eqN1, commonDen)} <span>${labOperator}</span> ${fmtFrac(eqN2, commonDen)}
+            <span>=</span>
+            <span class="bg-emerald-200 px-3 py-1 rounded-xl text-emerald-900">${simplifiedText}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 4. DUNIA GIM EDUKASI (4 VARIASI GIM DRAG & DROP)
+    // ==========================================
+    let currentGame = 1;
+    let selectedTapItem = null; // Mendukung tap-to-place untuk tablet/HP maupun drag-and-drop
+
+    function selectGame(gameNum) {
+      playSound('pop');
+      currentGame = gameNum;
+      selectedTapItem = null;
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`game-tab-${i}`);
+        btn.className = i === gameNum
+          ? 'game-selector-btn btn-candy px-3 py-2.5 rounded-2xl font-fredoka font-bold text-xs sm:text-sm bg-amber-400 text-white border-2 border-white'
+          : 'game-selector-btn btn-candy px-3 py-2.5 rounded-2xl font-fredoka font-bold text-xs sm:text-sm bg-sky-100 text-sky-800 border-2 border-sky-200';
+      }
+      if (gameNum === 1) initGame1();
+      if (gameNum === 2) initGame2();
+      if (gameNum === 3) initGame3();
+      if (gameNum === 4) initGame4();
+    }
+
+    // ---------- GIM 1: JODOHKAN KARTU PECAHAN (DRAG & DROP MATCHING) ----------
+    const game1Rounds = [
+      {
+        title: 'Ronde 1: Penjumlahan Pecahan Biasa',
+        pairs: [
+          { id: 'g1_1', q: `${fmtFrac(1,2)} + ${fmtFrac(1,4)}`, ansHtml: fmtFrac(3,4) },
+          { id: 'g1_2', q: `${fmtFrac(1,3)} + ${fmtFrac(1,6)}`, ansHtml: fmtFrac(1,2) },
+          { id: 'g1_3', q: `${fmtFrac(2,5)} + ${fmtFrac(3,10)}`, ansHtml: fmtFrac(7,10) }
+        ]
+      },
+      {
+        title: 'Ronde 2: Pengurangan & Pecahan Campuran',
+        pairs: [
+          { id: 'g1_4', q: `${fmtFrac(3,4)} − ${fmtFrac(1,2)}`, ansHtml: fmtFrac(1,4) },
+          { id: 'g1_5', q: `${fmtFrac(1,2,1)} + ${fmtFrac(1,4)}`, ansHtml: fmtFrac(3,4,1) },
+          { id: 'g1_6', q: `${fmtFrac(3,5,2)} − ${fmtFrac(1,5,1)}`, ansHtml: fmtFrac(2,5,1) }
+        ]
+      }
+    ];
+    let g1RoundIdx = 0;
+    let g1Matched = 0;
+
+    function initGame1() {
+      g1Matched = 0;
+      selectedTapItem = null;
+      const round = game1Rounds[g1RoundIdx];
+      const shuffledAnswers = [...round.pairs].sort(() => Math.random() - 0.5);
+      const arena = document.getElementById('game-arena');
+
+      arena.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="bg-purple-100 text-purple-800 font-bold text-xs px-3 py-1 rounded-full">🃏 Gim 1 • Seret & Jodohkan</span>
+            <h3 class="font-fredoka text-2xl font-bold text-slate-800 mt-1">${round.title}</h3>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="g1RoundIdx = (g1RoundIdx + 1) % game1Rounds.length; initGame1();" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 font-bold text-sm text-sky-800">Ganti Ronde ⏭️</button>
+          </div>
+        </div>
+        <p class="text-sm font-semibold text-slate-600 mb-4 bg-amber-50 p-3 rounded-xl border border-amber-200">
+          💡 <strong>Cara Main:</strong> Seret kartu jawaban kuning di sebelah kanan ke kotak soal biru yang sesuai (atau klik kartu jawaban lalu klik kotak soalnya)!
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          <!-- Kolom Soal (Drop Zones) -->
+          <div class="space-y-3">
+            <h4 class="font-fredoka font-bold text-sky-800 text-center">Kotak Soal Pecahan</h4>
+            ${round.pairs.map(p => `
+              <div data-target-id="${p.id}"
+                   ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                   ondragleave="this.classList.remove('drag-over');"
+                   ondrop="handleG1Drop(event, '${p.id}')"
+                   onclick="handleG1TapTarget('${p.id}')"
+                   class="drop-zone flex items-center justify-between bg-sky-50 border-3 border-dashed border-sky-300 rounded-2xl p-4 min-h-[76px]">
+                <div class="font-fredoka text-xl text-slate-800">${p.q} <span class="mx-2">=</span></div>
+                <div id="slot-${p.id}" class="w-28 h-12 rounded-xl bg-white border-2 border-sky-200 flex items-center justify-center text-sky-400 font-bold text-sm">
+                  Taruh Sini
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Kolom Kartu Jawaban (Draggables) -->
+          <div class="space-y-3">
+            <h4 class="font-fredoka font-bold text-amber-800 text-center">Kartu Jawaban</h4>
+            <div class="grid grid-cols-1 gap-3">
+              ${shuffledAnswers.map(a => `
+                <div id="card-${a.id}" draggable="true"
+                     ondragstart="event.dataTransfer.setData('text/plain', '${a.id}'); playSound('pop');"
+                     onclick="selectTapCard(this, '${a.id}')"
+                     class="draggable-item btn-candy bg-gradient-to-r from-amber-300 to-yellow-400 border-3 border-white rounded-2xl p-4 text-center font-fredoka text-2xl text-amber-950 shadow-md">
+                  ${a.ansHtml}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectTapCard(el, id) {
+      playSound('pop');
+      document.querySelectorAll('.draggable-item').forEach(d => d.classList.remove('selected-tap'));
+      selectedTapItem = id;
+      el.classList.add('selected-tap');
+    }
+
+    function handleG1TapTarget(targetId) {
+      if (!selectedTapItem) return;
+      checkG1Match(selectedTapItem, targetId);
+    }
+
+    function handleG1Drop(e, targetId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const draggedId = e.dataTransfer.getData('text/plain');
+      checkG1Match(draggedId, targetId);
+    }
+
+    function checkG1Match(draggedId, targetId) {
+      if (draggedId === targetId) {
+        playSound('correct');
+        const card = document.getElementById(`card-${draggedId}`);
+        const slot = document.getElementById(`slot-${targetId}`);
+        if (!card || card.classList.contains('hidden')) return;
+        slot.innerHTML = card.innerHTML;
+        slot.className = 'w-28 h-12 rounded-xl bg-emerald-400 text-white border-2 border-white flex items-center justify-center font-fredoka text-xl shadow animate-pop';
+        slot.parentElement.classList.remove('border-dashed', 'border-sky-300', 'bg-sky-50');
+        slot.parentElement.classList.add('border-emerald-400', 'bg-emerald-50');
+        card.classList.add('hidden');
+        selectedTapItem = null;
+        g1Matched++;
+        if (g1Matched === game1Rounds[g1RoundIdx].pairs.length) {
+          playSound('win');
+          launchConfetti();
+          addStars(3, 'Semua kartu berhasil dijodohkan!');
+          setTimeout(() => {
+            g1RoundIdx = (g1RoundIdx + 1) % game1Rounds.length;
+            initGame1();
+          }, 2200);
+        }
+      } else {
+        playSound('wrong');
+        showToast('Ups! Coba hitung lagi penyebutnya ya!', '😿', 'bg-rose-500');
+      }
+    }
+
+    // ---------- GIM 2: KOKI PIZZA KUCING (DRAG & DROP POTONGAN PIZZA) ----------
+    const pizzaOrders = [
+      { customer: 'Kucing Belang', orderHtml: `${fmtFrac(1,4)} + ${fmtFrac(2,4)}`, totalEighths: 6, hint: '1/4 + 2/4 = 3/4 loyang (setara 6 potong dari 8)' },
+      { customer: 'Kucing Oren', orderHtml: `${fmtFrac(1,2)} + ${fmtFrac(1,8)}`, totalEighths: 5, hint: '1/2 = 4/8, lalu 4/8 + 1/8 = 5/8 loyang (5 potong)' },
+      { customer: 'Kucing Putih', orderHtml: `${fmtFrac(3,4)} − ${fmtFrac(3,8)}`, totalEighths: 3, hint: '3/4 = 6/8, lalu 6/8 - 3/8 = 3/8 loyang (3 potong)' },
+      { customer: 'Kucing Abu', orderHtml: `${fmtFrac(1,4)} + ${fmtFrac(1,2)}`, totalEighths: 6, hint: '1/4 + 2/4 = 3/4 loyang (6 potong dari 8)' }
+    ];
+    let g2OrderIdx = 0;
+    let g2SlicesOnPlate = 0;
+
+    function initGame2() {
+      g2SlicesOnPlate = 0;
+      const order = pizzaOrders[g2OrderIdx];
+      const arena = document.getElementById('game-arena');
+      arena.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="bg-rose-100 text-rose-800 font-bold text-xs px-3 py-1 rounded-full">🍕 Gim 2 • Koki Pizza Kucing</span>
+            <h3 class="font-fredoka text-2xl font-bold text-slate-800 mt-1">Pesanan ${order.customer}</h3>
+          </div>
+          <button onclick="g2OrderIdx = (g2OrderIdx + 1) % pizzaOrders.length; initGame2();" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 font-bold text-sm text-sky-800">Pesanan Berikutnya ⏭️</button>
+        </div>
+
+        <div class="bg-amber-50 border-3 border-amber-300 rounded-2xl p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">🐱</span>
+            <div>
+              <p class="text-xs font-extrabold text-amber-700 uppercase">Pesanan Pelanggan:</p>
+              <p class="font-fredoka text-xl sm:text-2xl text-slate-800">"Meow! Buatkan aku pizza sebanyak ${order.orderHtml} loyang ya!"</p>
+            </div>
+          </div>
+          <span class="bg-white px-3 py-1.5 rounded-xl border border-amber-300 text-xs font-bold text-amber-900">1 Loyang = 8 Potong (1/8)</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <!-- Sumber Potongan Pizza (Draggable) -->
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-5 text-center">
+            <h4 class="font-fredoka font-bold text-sky-800 mb-2">Dapur Pizza (1 Potong = 1/8 Loyang)</h4>
+            <p class="text-xs font-semibold text-slate-600 mb-4">Seret potongan pizza ke piring di kanan (atau klik tombol Tambah):</p>
+            <div draggable="true"
+                 ondragstart="event.dataTransfer.setData('text/plain', 'slice'); playSound('pop');"
+                 onclick="addPizzaSlice()"
+                 class="draggable-item inline-flex flex-col items-center justify-center w-32 h-32 rounded-3xl bg-white border-4 border-amber-400 shadow-lg cursor-grab hover:scale-105">
+              <span class="text-5xl">🍕</span>
+              <span class="font-fredoka font-bold text-amber-700 text-sm mt-1">+ 1/8 Loyang</span>
+            </div>
+            <div class="mt-4 flex justify-center gap-2">
+              <button onclick="addPizzaSlice()" class="btn-candy bg-amber-400 text-white font-fredoka font-bold px-4 py-2 rounded-xl text-sm">+ Tambah 1/8</button>
+              <button onclick="removePizzaSlice()" class="btn-candy bg-slate-200 text-slate-700 font-fredoka font-bold px-4 py-2 rounded-xl text-sm">− Kurangi</button>
+            </div>
+          </div>
+
+          <!-- Piring Saji (Drop Zone) -->
+          <div ondragover="event.preventDefault(); this.classList.add('drag-over');"
+               ondragleave="this.classList.remove('drag-over');"
+               ondrop="event.preventDefault(); this.classList.remove('drag-over'); addPizzaSlice();"
+               class="drop-zone bg-emerald-50/70 border-4 border-dashed border-emerald-400 rounded-3xl p-5 text-center">
+            <h4 class="font-fredoka font-bold text-emerald-900 mb-2">Piring Saji Pelanggan</h4>
+            <svg id="g2-plate-svg" class="w-44 h-44 mx-auto" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="62" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="5"/>
+              <circle cx="70" cy="70" r="50" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="4,4"/>
+              <g id="g2-slices-group"></g>
+            </svg>
+            <p id="g2-plate-count" class="font-fredoka font-bold text-lg text-emerald-800 mt-2">Terisi: 0/8 Loyang</p>
+            <button onclick="checkGame2Order()" class="btn-candy mt-3 bg-emerald-500 text-white font-fredoka font-bold px-6 py-2.5 rounded-2xl border-2 border-white">
+              🔔 Sajikan ke Pelanggan!
+            </button>
+          </div>
+        </div>
+      `;
+      renderPizzaPlate();
+    }
+
+    function addPizzaSlice() {
+      if (g2SlicesOnPlate >= 8) {
+        showToast('Piring sudah penuh 1 loyang (8/8)!', '🍕', 'bg-amber-500');
+        return;
+      }
+      playSound('pop');
+      g2SlicesOnPlate++;
+      renderPizzaPlate();
+    }
+
+    function removePizzaSlice() {
+      if (g2SlicesOnPlate <= 0) return;
+      playSound('pop');
+      g2SlicesOnPlate--;
+      renderPizzaPlate();
+    }
+
+    function renderPizzaPlate() {
+      const grp = document.getElementById('g2-slices-group');
+      if (!grp) return;
+      let paths = '';
+      const r = 48;
+      const cx = 70, cy = 70;
+      for (let i = 0; i < g2SlicesOnPlate; i++) {
+        const a1 = (i * 45 - 90) * (Math.PI / 180);
+        const a2 = ((i + 1) * 45 - 90) * (Math.PI / 180);
+        const x1 = cx + r * Math.cos(a1);
+        const y1 = cy + r * Math.sin(a1);
+        const x2 = cx + r * Math.cos(a2);
+        const y2 = cy + r * Math.sin(a2);
+        paths += `<path d="M${cx} ${cy} L${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2} Z" fill="#FBBF24" stroke="#D97706" stroke-width="2"/>`;
+        const mx = cx + (r * 0.62) * Math.cos((a1 + a2) / 2);
+        const my = cy + (r * 0.62) * Math.sin((a1 + a2) / 2);
+        paths += `<circle cx="${mx}" cy="${my}" r="3.5" fill="#EF4444"/>`;
+      }
+      grp.innerHTML = paths;
+      document.getElementById('g2-plate-count').textContent = `Terisi: ${g2SlicesOnPlate}/8 Loyang`;
+    }
+
+    function checkGame2Order() {
+      const order = pizzaOrders[g2OrderIdx];
+      if (g2SlicesOnPlate === order.totalEighths) {
+        playSound('win');
+        launchConfetti();
+        addStars(3, `Pesanan ${order.customer} tepat sekali!`);
+        setTimeout(() => {
+          g2OrderIdx = (g2OrderIdx + 1) % pizzaOrders.length;
+          initGame2();
+        }, 2000);
+      } else {
+        playSound('wrong');
+        showToast(`Belum pas! Petunjuk: ${order.hint}`, '🐱', 'bg-rose-500');
+      }
+    }
+
+    // ---------- GIM 3: SUSUN LANGKAH PENYEBUT (DRAG & DROP STEP SORTER) ----------
+    const stepChallenges = [
+      {
+        problem: `${fmtFrac(2,3)} + ${fmtFrac(1,4)} = ...`,
+        steps: [
+          { order: 1, text: '1. Cari KPK dari penyebut 3 dan 4, yaitu 12.' },
+          { order: 2, text: '2. Ubah pecahan menjadi 8/12 + 3/12.' },
+          { order: 3, text: '3. Jumlahkan pembilangnya: 8 + 3 = 11.' },
+          { order: 4, text: '4. Tuliskan hasil akhirnya yaitu 11/12.' }
+        ]
+      },
+      {
+        problem: `${fmtFrac(1,2,2)} − ${fmtFrac(1,4,1)} = ...`,
+        steps: [
+          { order: 1, text: '1. Kurangkan bilangan bulatnya: 2 − 1 = 1.' },
+          { order: 2, text: '2. Samakan penyebut pecahannya: 1/2 menjadi 2/4.' },
+          { order: 3, text: '3. Kurangkan pembilang pecahannya: 2/4 − 1/4 = 1/4.' },
+          { order: 4, text: '4. Gabungkan hasilnya menjadi 1 1/4.' }
+        ]
+      }
+    ];
+    let g3Idx = 0;
+    let g3Slots = [null, null, null, null];
+
+    function initGame3() {
+      g3Slots = [null, null, null, null];
+      selectedTapItem = null;
+      const ch = stepChallenges[g3Idx];
+      const shuffled = [...ch.steps].sort(() => Math.random() - 0.5);
+      const arena = document.getElementById('game-arena');
+
+      arena.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="bg-emerald-100 text-emerald-800 font-bold text-xs px-3 py-1 rounded-full">🪜 Gim 3 • Susun Urutan Langkah</span>
+            <h3 class="font-fredoka text-2xl font-bold text-slate-800 mt-1">Urutkan Cara Menyelesaikan: ${ch.problem}</h3>
+          </div>
+          <button onclick="g3Idx = (g3Idx + 1) % stepChallenges.length; initGame3();" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 font-bold text-sm text-sky-800">Soal Lain ⏭️</button>
+        </div>
+
+        <p class="text-sm font-semibold text-slate-600 mb-4 bg-sky-50 p-3 rounded-xl border border-sky-200">
+          💡 Seret kepingan langkah dari kiri ke kotak urutan <strong>Langkah 1 sampai Langkah 4</strong> di sebelah kanan!
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Kepingan Acak -->
+          <div class="space-y-2.5">
+            <h4 class="font-fredoka font-bold text-slate-700">Kepingan Langkah (Acak)</h4>
+            ${shuffled.map(s => `
+              <div id="g3-chip-${s.order}" draggable="true"
+                   ondragstart="event.dataTransfer.setData('text/plain', '${s.order}'); playSound('pop');"
+                   onclick="selectTapCard(this, '${s.order}')"
+                   class="draggable-item btn-candy bg-amber-100 border-2 border-amber-300 rounded-2xl p-3.5 font-bold text-sm sm:text-base text-slate-800">
+                ${s.text.replace(/^\d+\.\s*/, '🧩 ')}
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Slot Urutan 1-4 -->
+          <div class="space-y-2.5">
+            <h4 class="font-fredoka font-bold text-emerald-800">Urutan Penyelesaian yang Benar</h4>
+            ${[1, 2, 3, 4].map(num => `
+              <div id="g3-slot-${num}"
+                   ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                   ondragleave="this.classList.remove('drag-over');"
+                   ondrop="handleG3Drop(event, ${num})"
+                   onclick="handleG3TapSlot(${num})"
+                   class="drop-zone bg-slate-50 border-3 border-dashed border-slate-300 rounded-2xl p-3.5 min-h-[58px] flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-emerald-500 text-white font-fredoka font-bold flex items-center justify-center shrink-0">${num}</span>
+                <span class="text-sm font-bold text-slate-400">Taruh langkah ke-${num} di sini...</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleG3TapSlot(slotNum) {
+      if (!selectedTapItem) return;
+      checkG3Step(parseInt(selectedTapItem), slotNum);
+    }
+
+    function handleG3Drop(e, slotNum) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const stepOrder = parseInt(e.dataTransfer.getData('text/plain'));
+      checkG3Step(stepOrder, slotNum);
+    }
+
+    function checkG3Step(stepOrder, slotNum) {
+      if (stepOrder === slotNum) {
+        playSound('correct');
+        const ch = stepChallenges[g3Idx];
+        const stepObj = ch.steps.find(s => s.order === stepOrder);
+        const slotEl = document.getElementById(`g3-slot-${slotNum}`);
+        const chipEl = document.getElementById(`g3-chip-${stepOrder}`);
+        if (!chipEl || chipEl.classList.contains('hidden')) return;
+
+        slotEl.className = 'bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-3.5 min-h-[58px] flex items-center gap-3 animate-pop';
+        slotEl.innerHTML = `
+          <span class="w-8 h-8 rounded-full bg-emerald-500 text-white font-fredoka font-bold flex items-center justify-center shrink-0">✓</span>
+          <span class="text-sm sm:text-base font-bold text-emerald-900">${stepObj.text}</span>
+        `;
+        chipEl.classList.add('hidden');
+        selectedTapItem = null;
+        g3Slots[slotNum - 1] = true;
+
+        if (g3Slots.every(Boolean)) {
+          playSound('win');
+          launchConfetti();
+          addStars(3, 'Urutan langkahmu sempurna!');
+          setTimeout(() => {
+            g3Idx = (g3Idx + 1) % stepChallenges.length;
+            initGame3();
+          }, 2200);
+        }
+      } else {
+        playSound('wrong');
+        showToast(`Kurang tepat! Coba pikirkan urutan ke-${slotNum} seharusnya apa ya?`, '🤔', 'bg-rose-500');
+      }
+    }
+
+    // ---------- GIM 4: MANGKUK IKAN PECAHAN RUMPANG (DRAG & DROP EQUATION) ----------
+    const fishChallenges = [
+      { left: fmtFrac(1, 4), op: '+', right: fmtFrac(3, 4), answerId: 'f2', choices: [
+        { id: 'f1', html: fmtFrac(1, 4) },
+        { id: 'f2', html: fmtFrac(2, 4) },
+        { id: 'f3', html: fmtFrac(3, 4) }
+      ]},
+      { left: fmtFrac(5, 6), op: '−', right: fmtFrac(1, 2), answerId: 'f2', choices: [
+        { id: 'f1', html: fmtFrac(1, 6) },
+        { id: 'f2', html: fmtFrac(1, 3) },
+        { id: 'f3', html: fmtFrac(2, 3) }
+      ]},
+      { left: fmtFrac(1, 3, 1), op: '+', right: fmtFrac(2, 3, 2), answerId: 'f3', choices: [
+        { id: 'f1', html: fmtFrac(1, 3) },
+        { id: 'f2', html: fmtFrac(2, 3, 1) },
+        { id: 'f3', html: fmtFrac(1, 3, 1) }
+      ]}
+    ];
+    let g4Idx = 0;
+
+    function initGame4() {
+      selectedTapItem = null;
+      const ch = fishChallenges[g4Idx];
+      const arena = document.getElementById('game-arena');
+      arena.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="bg-sky-100 text-sky-800 font-bold text-xs px-3 py-1 rounded-full">🐟 Gim 4 • Mangkuk Ikan Mochi</span>
+            <h3 class="font-fredoka text-2xl font-bold text-slate-800 mt-1">Lengkapi Persamaan Pecahan Rumpang!</h3>
+          </div>
+          <button onclick="g4Idx = (g4Idx + 1) % fishChallenges.length; initGame4();" class="px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 font-bold text-sm text-sky-800">Soal Berikutnya ⏭️</button>
+        </div>
+
+        <p class="text-sm font-semibold text-slate-600 mb-6 bg-amber-50 p-3 rounded-xl border border-amber-200">
+          🐱 Mochi lapar! Seret <strong>Ikan Pecahan</strong> yang tepat ke dalam mangkuk kosong agar persamaan matematikanya seimbang!
+        </p>
+
+        <!-- Area Persamaan dengan Mangkuk Drop Zone -->
+        <div class="bg-gradient-to-r from-sky-100 via-blue-50 to-sky-100 border-4 border-sky-300 rounded-3xl p-6 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-2xl sm:text-3xl font-fredoka font-bold text-slate-800 mb-8">
+          <div class="bg-white px-5 py-3 rounded-2xl shadow border-2 border-sky-200">${ch.left}</div>
+          <div class="text-amber-500 text-4xl">${ch.op}</div>
+          <!-- Mangkuk Target -->
+          <div id="g4-bowl"
+               ondragover="event.preventDefault(); this.classList.add('drag-over');"
+               ondragleave="this.classList.remove('drag-over');"
+               ondrop="handleG4Drop(event)"
+               onclick="handleG4TapBowl()"
+               class="drop-zone w-32 h-24 rounded-b-[2.5rem] rounded-t-xl bg-amber-100 border-4 border-dashed border-amber-400 flex flex-col items-center justify-center cursor-pointer">
+            <span class="text-2xl">🥣</span>
+            <span class="text-xs font-extrabold text-amber-700">Taruh Ikan</span>
+          </div>
+          <div class="text-slate-600 text-4xl">=</div>
+          <div class="bg-emerald-100 px-5 py-3 rounded-2xl shadow border-2 border-emerald-300 text-emerald-900">${ch.right}</div>
+        </div>
+
+        <!-- Pilihan Ikan Pecahan -->
+        <div class="text-center">
+          <p class="font-fredoka font-bold text-sky-800 mb-3">Pilih Ikan Pecahan:</p>
+          <div class="flex flex-wrap justify-center gap-4 sm:gap-6">
+            ${ch.choices.map(c => `
+              <div draggable="true"
+                   ondragstart="event.dataTransfer.setData('text/plain', '${c.id}'); playSound('pop');"
+                   onclick="selectTapCard(this, '${c.id}')"
+                   class="draggable-item btn-candy bg-gradient-to-b from-cyan-300 to-sky-400 border-4 border-white rounded-3xl px-6 py-4 flex items-center gap-3 text-white shadow-lg">
+                <span class="text-3xl">🐟</span>
+                <span class="font-fredoka text-2xl text-slate-900 bg-white/90 px-3 py-1 rounded-xl">${c.html}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleG4TapBowl() {
+      if (!selectedTapItem) return;
+      checkG4Fish(selectedTapItem);
+    }
+
+    function handleG4Drop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const fishId = e.dataTransfer.getData('text/plain');
+      checkG4Fish(fishId);
+    }
+
+    function checkG4Fish(fishId) {
+      const ch = fishChallenges[g4Idx];
+      if (fishId === ch.answerId) {
+        playSound('win');
+        launchConfetti();
+        const chosen = ch.choices.find(c => c.id === fishId);
+        const bowl = document.getElementById('g4-bowl');
+        bowl.className = 'w-32 h-24 rounded-b-[2.5rem] rounded-t-xl bg-emerald-400 border-4 border-white flex flex-col items-center justify-center text-white shadow-lg animate-pop';
+        bowl.innerHTML = `<span class="text-xl">😋🐟</span><span class="text-xl">${chosen.html}</span>`;
+        addStars(3, 'Nyam! Ikan pecahan pilihanmu pas!');
+        setTimeout(() => {
+          g4Idx = (g4Idx + 1) % fishChallenges.length;
+          initGame4();
+        }, 2000);
+      } else {
+        playSound('wrong');
+        showToast('Meow~ Ikan itu bikin persamaannya belum pas. Coba ikan lain!', '🐟', 'bg-rose-500');
+      }
+    }
+
+    // ==========================================
+    // 5. TAB KUIS INTERAKTIF (10 SOAL + PEMBAHASAN + SERTIFIKAT)
+    // ==========================================
+    const quizQuestions = [
+      {
+        type: 'mc',
+        question: `Hasil dari ${fmtFrac(1, 2)} + ${fmtFrac(1, 3)} adalah ...`,
+        options: [fmtFrac(2, 5), fmtFrac(5, 6), fmtFrac(2, 6), fmtFrac(3, 5)],
+        correctIdx: 1,
+        explanation: 'KPK dari 2 dan 3 adalah 6. Ubah menjadi 3/6 + 2/6 = 5/6.'
+      },
+      {
+        type: 'mc',
+        question: `Hasil pengurangan dari ${fmtFrac(3, 4)} − ${fmtFrac(1, 2)} adalah ...`,
+        options: [fmtFrac(2, 2), fmtFrac(1, 4), fmtFrac(2, 4), fmtFrac(1, 2)],
+        correctIdx: 1,
+        explanation: 'Samakan penyebut menjadi 4: 3/4 − 2/4 = 1/4.'
+      },
+      {
+        type: 'input',
+        question: `Isilah kotak pembilang dan penyebut yang tepat! <br><span class="text-2xl mt-2 inline-block">${fmtFrac(2, 5)} + ${fmtFrac(3, 10)} = ...</span>`,
+        ansNum: 7,
+        ansDen: 10,
+        explanation: 'Ubah 2/5 menjadi 4/10. Lalu 4/10 + 3/10 = 7/10.'
+      },
+      {
+        type: 'mc',
+        question: `Hasil dari ${fmtFrac(1, 4, 2)} + ${fmtFrac(1, 2, 1)} adalah ...`,
+        options: [fmtFrac(2, 6, 3), fmtFrac(3, 4, 3), fmtFrac(1, 4, 3), fmtFrac(3, 4, 2)],
+        correctIdx: 1,
+        explanation: 'Bilangan bulat: 2 + 1 = 3. Pecahan: 1/4 + 2/4 = 3/4. Jadi hasilnya 3 3/4.'
+      },
+      {
+        type: 'mc',
+        question: `Ibu membeli ${fmtFrac(3, 4)} kg gula pasir, lalu digunakan ${fmtFrac(1, 8)} kg untuk membuat kue. Sisa gula Ibu adalah ...`,
+        options: [fmtFrac(2, 4) + ' kg', fmtFrac(5, 8) + ' kg', fmtFrac(4, 8) + ' kg', fmtFrac(7, 8) + ' kg'],
+        correctIdx: 1,
+        explanation: '3/4 kg = 6/8 kg. Sisa gula = 6/8 − 1/8 = 5/8 kg.'
+      },
+      {
+        type: 'input',
+        question: `Selesaikan pengurangan pecahan berikut dalam bentuk paling sederhana! <br><span class="text-2xl mt-2 inline-block">${fmtFrac(5, 6)} − ${fmtFrac(1, 3)} = ...</span>`,
+        ansNum: 1,
+        ansDen: 2,
+        explanation: '5/6 − 2/6 = 3/6. Disederhanakan (dibagi 3) menjadi 1/2.'
+      },
+      {
+        type: 'mc',
+        question: `Hasil dari ${fmtFrac(4, 5, 3)} − ${fmtFrac(1, 5, 1)} adalah ...`,
+        options: [fmtFrac(3, 5, 2), fmtFrac(3, 0, 2), fmtFrac(5, 5, 2), fmtFrac(3, 5, 4)],
+        correctIdx: 0,
+        explanation: 'Bilangan bulat: 3 − 1 = 2. Pecahan: 4/5 − 1/5 = 3/5. Jadi 2 3/5.'
+      },
+      {
+        type: 'mc',
+        question: `Mochi minum ${fmtFrac(1, 3)} liter susu di pagi hari dan ${fmtFrac(1, 6)} liter di sore hari. Total susu yang diminum Mochi adalah ...`,
+        options: [fmtFrac(2, 9) + ' liter', fmtFrac(1, 2) + ' liter', fmtFrac(2, 6) + ' liter', fmtFrac(3, 6) + ' liter'],
+        correctIdx: 1,
+        explanation: '1/3 + 1/6 = 2/6 + 1/6 = 3/6. Disederhanakan menjadi 1/2 liter.'
+      },
+      {
+        type: 'input',
+        question: `Hitung hasil penjumlahan berikut! <br><span class="text-2xl mt-2 inline-block">${fmtFrac(1, 3)} + ${fmtFrac(1, 4)} = ...</span>`,
+        ansNum: 7,
+        ansDen: 12,
+        explanation: 'KPK dari 3 dan 4 adalah 12. 4/12 + 3/12 = 7/12.'
+      },
+      {
+        type: 'mc',
+        question: `Pita Rani panjangnya ${fmtFrac(1, 2, 1)} meter. Ia menyambungnya dengan pita sepanjang ${fmtFrac(1, 4)} meter. Panjang pita Rani sekarang adalah ...`,
+        options: [fmtFrac(2, 6, 1) + ' m', fmtFrac(3, 4, 1) + ' m', fmtFrac(1, 4, 2) + ' m', fmtFrac(1, 2, 2) + ' m'],
+        correctIdx: 1,
+        explanation: '1 1/2 + 1/4 = 1 + (2/4 + 1/4) = 1 3/4 meter.'
+      }
+    ];
+
+    let quizStarted = false;
+    let currentQIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let studentName = '';
+
+    function renderQuizStart() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = `
+        <div class="text-center space-y-5 py-4">
+          <div class="inline-block bg-rose-100 text-rose-700 font-bold text-xs px-4 py-1.5 rounded-full">🏆 Evaluasi Akhir Pembelajaran</div>
+          <h2 class="font-fredoka text-3xl sm:text-4xl font-bold text-slate-800">Kuis Tantangan Pecahan Mochi</h2>
+          <p class="text-slate-600 max-w-xl mx-auto font-medium">
+            Ada <strong>10 soal seru</strong> (Pilihan Ganda & Isian Pecahan) tentang penjumlahan dan pengurangan pecahan. Selesaikan semua soal untuk mendapatkan <strong>Sertifikat Apresiasi dari Mochi!</strong>
+          </p>
+
+          <div class="max-w-sm mx-auto bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+            <label for="student-name-input" class="block font-fredoka font-bold text-sky-900 mb-2">Tulis Nama Kamu (untuk Sertifikat):</label>
+            <input id="student-name-input" type="text" placeholder="Contoh: Aisyah / Budi" value="${studentName}"
+                   class="w-full px-4 py-2.5 rounded-xl border-2 border-sky-300 text-center font-bold text-slate-800 focus:outline-none focus:border-sky-500" />
+          </div>
+
+          <button onclick="startQuiz()" class="btn-candy bg-gradient-to-r from-rose-500 to-pink-500 text-white font-fredoka font-bold text-xl px-8 py-4 rounded-2xl border-2 border-white">
+            🚀 Mulai Kuis Sekarang!
+          </button>
+        </div>
+      `;
+    }
+
+    function startQuiz() {
+      playSound('pop');
+      const nameInput = document.getElementById('student-name-input');
+      studentName = nameInput && nameInput.value.trim() ? nameInput.value.trim() : 'Bintang Kelas 5';
+      quizStarted = true;
+      currentQIdx = 0;
+      quizScore = 0;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const q = quizQuestions[currentQIdx];
+      const progress = ((currentQIdx) / quizQuestions.length) * 100;
+      const container = document.getElementById('quiz-container');
+
+      let answerAreaHtml = '';
+      if (q.type === 'mc') {
+        const letters = ['A', 'B', 'C', 'D'];
+        answerAreaHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-6">
+            ${q.options.map((opt, idx) => `
+              <button id="mc-opt-${idx}" onclick="submitMC(${idx})"
+                      class="btn-candy bg-sky-50 hover:bg-sky-100 border-3 border-sky-200 rounded-2xl p-4 flex items-center gap-3 text-left transition">
+                <span class="w-9 h-9 rounded-xl bg-sky-500 text-white font-fredoka font-bold flex items-center justify-center shrink-0">${letters[idx]}</span>
+                <span class="font-fredoka text-xl text-slate-800">${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        answerAreaHtml = `
+          <div class="mt-6 flex flex-col items-center">
+            <div class="bg-amber-50 border-3 border-amber-300 rounded-3xl p-5 flex flex-col items-center">
+              <span class="text-xs font-extrabold text-amber-800 mb-2">Isi Pembilang (Atas) & Penyebut (Bawah):</span>
+              <input id="inp-num" type="number" min="0" max="99" placeholder="?" class="w-20 h-14 text-center font-fredoka font-bold text-2xl bg-white border-2 border-amber-400 rounded-xl focus:outline-none" />
+              <div class="w-24 h-1.5 bg-slate-800 my-2 rounded-full"></div>
+              <input id="inp-den" type="number" min="1" max="99" placeholder="?" class="w-20 h-14 text-center font-fredoka font-bold text-2xl bg-white border-2 border-amber-400 rounded-xl focus:outline-none" />
+            </div>
+            <button id="btn-submit-inp" onclick="submitInputAnswer()" class="btn-candy mt-4 bg-amber-500 text-white font-fredoka font-bold text-lg px-7 py-3 rounded-2xl border-2 border-white">
+              ✔️ Periksa Jawaban
+            </button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <!-- Progress Bar -->
+        <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-600 mb-2">
+          <span>Soal ${currentQIdx + 1} dari ${quizQuestions.length}</span>
+          <span>Skor Sementara: <span class="text-rose-600">${quizScore}</span></span>
+        </div>
+        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200 mb-6">
+          <div class="h-full bg-gradient-to-r from-sky-400 to-rose-400 transition-all duration-300" style="width: ${progress}%"></div>
+        </div>
+
+        <!-- Pertanyaan -->
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-5 sm:p-6 text-center">
+          <span class="inline-block bg-white border border-slate-200 text-slate-500 text-xs font-bold px-3 py-1 rounded-full mb-2">
+            ${q.type === 'mc' ? 'Pilihan Ganda' : 'Isian Pecahan'}
+          </span>
+          <div class="font-fredoka text-xl sm:text-2xl font-semibold text-slate-800 leading-relaxed">
+            ${q.question}
+          </div>
+        </div>
+
+        ${answerAreaHtml}
+
+        <!-- Kotak Umpan Balik & Pembahasan -->
+        <div id="quiz-feedback" class="hidden mt-6 rounded-2xl p-4 border-2 animate-pop"></div>
+      `;
+    }
+
+    function submitMC(selectedIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = quizQuestions[currentQIdx];
+      const isCorrect = selectedIdx === q.correctIdx;
+
+      const selectedBtn = document.getElementById(`mc-opt-${selectedIdx}`);
+      const correctBtn = document.getElementById(`mc-opt-${q.correctIdx}`);
+
+      if (isCorrect) {
+        quizScore += 10;
+        playSound('correct');
+        addStars(2);
+        selectedBtn.classList.remove('bg-sky-50', 'border-sky-200');
+        selectedBtn.classList.add('bg-emerald-100', 'border-emerald-500');
+      } else {
+        playSound('wrong');
+        selectedBtn.classList.remove('bg-sky-50', 'border-sky-200');
+        selectedBtn.classList.add('bg-rose-100', 'border-rose-500');
+        correctBtn.classList.remove('bg-sky-50', 'border-sky-200');
+        correctBtn.classList.add('bg-emerald-100', 'border-emerald-500');
+      }
+
+      showQuizFeedback(isCorrect, q.explanation);
+    }
+
+    function submitInputAnswer() {
+      if (quizAnswered) return;
+      const numVal = parseInt(document.getElementById('inp-num').value);
+      const denVal = parseInt(document.getElementById('inp-den').value);
+      if (isNaN(numVal) || isNaN(denVal) || denVal === 0) {
+        showToast('Isi angka pembilang dan penyebut dulu ya!', '✏️', 'bg-amber-500');
+        return;
+      }
+      quizAnswered = true;
+      document.getElementById('btn-submit-inp').classList.add('hidden');
+      const q = quizQuestions[currentQIdx];
+      // Cek senilai juga (misal 3/6 atau 1/2)
+      const isCorrect = (numVal * q.ansDen === denVal * q.ansNum);
+      if (isCorrect) {
+        quizScore += 10;
+        playSound('correct');
+        addStars(2);
+      } else {
+        playSound('wrong');
+      }
+      showQuizFeedback(isCorrect, q.explanation);
+    }
+
+    function showQuizFeedback(isCorrect, explanation) {
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+      fb.className = isCorrect
+        ? 'mt-6 rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop'
+        : 'mt-6 rounded-2xl p-4 border-2 bg-rose-50 border-rose-300 text-rose-900 animate-pop';
+
+      const isLast = currentQIdx === quizQuestions.length - 1;
+      fb.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="font-fredoka font-bold text-lg">${isCorrect ? '🎉 Hebat! Jawabanmu Benar (+10 Poin)' : '😿 Kurang Tepat, Yuk Lihat Pembahasannya:'}</p>
+            <p class="text-sm font-semibold mt-1">💡 <strong>Pembahasan:</strong> ${explanation}</p>
+          </div>
+          <button onclick="nextQuizQuestion()" class="btn-candy shrink-0 bg-sky-500 text-white font-fredoka font-bold px-5 py-2.5 rounded-xl border-2 border-white">
+            ${isLast ? 'Lihat Sertifikat 🏆' : 'Soal Selanjutnya ➡️'}
+          </button>
+        </div>
+      `;
+    }
+
+    function nextQuizQuestion() {
+      playSound('pop');
+      if (currentQIdx < quizQuestions.length - 1) {
+        currentQIdx++;
+        renderQuizQuestion();
+      } else {
+        renderQuizCertificate();
+      }
+    }
+
+    function renderQuizCertificate() {
+      playSound('win');
+      launchConfetti();
+      let predicate = 'Penjelajah Pecahan Hebat!';
+      if (quizScore >= 90) predicate = 'Master Pecahan Super Jenius! 🌟';
+      else if (quizScore >= 70) predicate = 'Ahli Pecahan Pintar! 🎖️';
+
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = `
+        <div class="border-8 border-double border-amber-400 bg-gradient-to-b from-amber-50 via-white to-sky-50 rounded-[2rem] p-6 sm:p-10 text-center space-y-4 relative overflow-hidden">
+          <div class="text-5xl">🏆🐱🎖️</div>
+          <p class="font-fredoka uppercase tracking-widest text-amber-600 font-bold text-sm">Sertifikat Apresiasi Belajar</p>
+          <h2 class="font-fredoka text-3xl sm:text-4xl font-bold text-slate-800">Diberikan Kepada:</h2>
+          <div class="inline-block bg-white border-b-4 border-sky-400 px-8 py-2 rounded-2xl shadow-sm">
+            <span class="font-fredoka text-2xl sm:text-4xl font-bold text-sky-600">${studentName}</span>
+          </div>
+          <p class="text-slate-700 font-semibold max-w-lg mx-auto text-sm sm:text-base">
+            Telah berhasil menyelesaikan petualangan belajar <strong>Penjumlahan dan Pengurangan Pecahan (Kelas V)</strong> bersama Mochi si Kucing dengan predikat:
+          </p>
+          <div class="inline-block bg-amber-400 text-white font-fredoka font-bold text-lg sm:text-xl px-6 py-2 rounded-full shadow">
+            ${predicate}
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 max-w-md mx-auto pt-3">
+            <div class="bg-white border-2 border-rose-200 rounded-2xl p-3">
+              <span class="text-xs font-bold text-slate-500 block">Nilai Kuis</span>
+              <span class="font-fredoka text-3xl font-bold text-rose-600">${quizScore} / 100</span>
+            </div>
+            <div class="bg-white border-2 border-amber-200 rounded-2xl p-3">
+              <span class="text-xs font-bold text-slate-500 block">Total Bintang</span>
+              <span class="font-fredoka text-3xl font-bold text-amber-500">⭐ ${totalStars}</span>
+            </div>
+          </div>
+
+          <div class="pt-4 flex flex-wrap justify-center gap-3">
+            <button onclick="renderQuizStart()" class="btn-candy bg-rose-500 text-white font-fredoka font-bold px-6 py-3 rounded-2xl border-2 border-white">
+              🔄 Ulangi Kuis
+            </button>
+            <button onclick="switchTab('games')" class="btn-candy bg-sky-500 text-white font-fredoka font-bold px-6 py-3 rounded-2xl border-2 border-white">
+              🎮 Kembali ke Dunia Gim
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Inisialisasi awal saat halaman dimuat
+    window.onload = function () {
+      updateFractionLab();
+    };
+  </script>
+</body>
+</html>
